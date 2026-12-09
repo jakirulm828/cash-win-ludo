@@ -159,7 +159,7 @@ async function assertIdentityAvailable(
 async function ensureSeed(db: Db) {
   const tables = await db.select().from(schema.matchTables).limit(1);
   if (tables.length === 0) {
-    for (const game of ["ludo"] as const) {
+    for (const game of ["ludo", "carrom"] as const) {
       for (let i = 0; i < TIERS.length; i++) {
         const t = TIERS[i];
         if (!t) continue;

@@ -1,23 +1,21 @@
-# Cash Win Ludo — Ludo only
+# Cash Win Ludo — Ludo + Carrom
 
-Ludo-only export of the **Cash Win Ludo** app (exported from the Muse
-artifact `ludo-carrom`, v18, 2026-12-09).
+Export of the **Cash Win Ludo** app (exported from the Muse
+artifact `ludo-carrom`, v18, 2026-12-09), with both games.
 
-**What this repo is:** live 2-player Ludo, player accounts, wallet,
+**What this repo is:** live 2-player Ludo and Carrom, player accounts, wallet,
 deposit/withdraw requests, and fair bots. Nothing else.
 
 **What is NOT in this repo, by design:**
-
-- **No Carrom.** `CarromGame.tsx`, `carromBot.ts`, `carromRules.ts` and all
-  Carrom artwork were excluded. Carrom lives only in the original full app.
 - **No Admin panel.** `Admin.tsx` and every `admin*` server action were
   excluded. The admin panel is a **separate system** — see
   [`ADMIN-SEPARATE-SYSTEM.md`](ADMIN-SEPARATE-SYSTEM.md). There is no admin
   entry point, admin PIN, or admin API in this repo.
 - **No binary artwork.** The GitHub snapshot push accepts UTF-8 text only,
-  so these 4 binary files are NOT in this snapshot and must be re-added
+  so these 5 binary files are NOT in this snapshot and must be re-added
   before building (same paths, same filenames):
   - `client/src/assets/ludo-art.webp` (Ludo card art)
+  - `client/src/assets/carrom-art.webp` (Carrom card art)
   - `client/src/assets/bkash-logo.png`
   - `client/src/assets/nagad-logo.png`
   - `client/src/assets/rocket-logo.png`
@@ -29,14 +27,14 @@ deposit/withdraw requests, and fair bots. Nothing else.
 - `bun x tsc --noEmit -p client/tsconfig.json` — clean.
 - `bun x tsc --noEmit -p server/tsconfig.json` — clean.
 - It is **not** a runnable standalone app yet, for two reasons:
-  1. The 4 binary artwork files above are missing (see above).
+  1. The 5 binary artwork files above are missing (see above).
   2. The code runs on Muse's runtime: it imports `@hatch/space-sdk`
      (action client, `SafeAreaTopScrim`, `actionFields` macro, server
      `defineAction` / `Ctx` / `SpaceDb`) as a `file:` dependency, and the
      server uses Bun + SQLite via Drizzle (`drizzle/` migrations included).
      Hosting it outside Muse needs a replacement for the SDK adapter and a
      Bun/SQLite backend running the same migrations. A fresh database seeds
-     the 5 Ludo table tiers (Practice Room ৳12 → Platinum Table ৳225) and
+     the 5 Ludo and 5 Carrom table tiers (Practice Room ৳12 → Platinum Table ৳225) and
      25 fair bots.
 
 ## How it plays
@@ -55,9 +53,15 @@ deposit/withdraw requests, and fair bots. Nothing else.
   starting squares are safe, two same-colour tokens together form a block
   that cannot be captured, exact roll needed to enter home, all four tokens
   home wins and the game ends there.
-- Turn timer 10 seconds; disconnect over 1 minute forfeits and the opponent
+- Turn timer 10 seconds for Ludo, 15 seconds for a Carrom shot; disconnect over 1 minute forfeits and the opponent
   is declared winner. Exiting via the Exit button ends the match immediately
   and the opponent wins. Prize is credited to the winner immediately.
+- Carrom rules (2 players): one player has white coins, the other black.
+  Own coin +10 points, opponent's coin −10. After pocketing the red queen it
+  must be covered by pocketing one of your own coins; a successful cover is
+  +30 for the red, a failed cover returns the red to the centre. Most points
+  when the coins finish wins. The striker is pulled down to shoot (more pull
+  = more speed) and aims 360 degrees with its position fixed.
 - Each table shows live counts above it: how many players are searching at
   that table and how many are playing (real counts, bots not counted).
 
@@ -80,10 +84,14 @@ deposit/withdraw requests, and fair bots. Nothing else.
 
 ## Files
 
-- `client/src/App.tsx` — Ludo-only app shell: login/register, home, Ludo
-  tables, Add Cash, wallet, referrals, profile (no Carrom, no admin).
+- `client/src/App.tsx` — app shell: login/register, home with Ludo on one
+  side and Carrom on the other, game tables, Add Cash, wallet, referrals,
+  profile (no admin).
 - `client/src/LudoGame.tsx`, `client/src/ludoRules.ts` — board, dice,
   tokens, bot move choice.
+- `client/src/CarromGame.tsx`, `client/src/carromRules.ts`,
+  `client/src/carromBot.ts` — Carrom board, striker, coins, scoring, and
+  the fair human-like bot.
 - `client/src/api.ts`, `client/src/shared.ts`, `client/src/sound.ts`,
   `client/src/matchTimer.tsx`, `client/src/exitMatch.tsx`,
   `client/src/Avatar.tsx`, `client/src/WinCelebration.tsx`,
@@ -95,7 +103,7 @@ deposit/withdraw requests, and fair bots. Nothing else.
   `joinGame`, `findMatch`, `assignBot`, `cancelGame`, `exitGame`,
   `getGame`, `saveGameState`, `finishGame`).
 - `server/src/schema.ts` — players, settings, match_tables, transactions,
-  notifications, games, bots (`game` is `"ludo"` only).
+  notifications, games, bots (`game` is `"ludo"` or `"carrom"`).
 - `drizzle/` — migrations 0001–0008 (game-agnostic schema history;
   migration 0006 is a historical no-op that mentions the old notice text).
 - `package.json`, `bun.lock`, `bunfig.toml`, `tsconfig.base.json`,

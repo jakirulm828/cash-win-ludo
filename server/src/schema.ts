@@ -38,7 +38,7 @@ export const settings = sqliteTable("settings", {
 
 export const matchTables = sqliteTable("match_tables", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  game: text("game", { enum: ["ludo"] }).notNull(),
+  game: text("game", { enum: ["ludo", "carrom"] }).notNull(),
   name: text("name").notNull(),
   prize: integer("prize").notNull(), // paisa
   entryFee: integer("entry_fee").notNull(), // paisa
@@ -79,7 +79,7 @@ export const notifications = sqliteTable("notifications", {
 export const games = sqliteTable("games", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   tableId: integer("table_id").notNull(),
-  game: text("game", { enum: ["ludo"] }).notNull(),
+  game: text("game", { enum: ["ludo", "carrom"] }).notNull(),
   player1Id: integer("player1_id").notNull(),
   player2Id: integer("player2_id"),
   vsBot: integer("vs_bot").notNull().default(0),

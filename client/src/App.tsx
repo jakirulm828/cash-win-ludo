@@ -25,9 +25,11 @@ import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { methodLabel, taka, takaShort, type GameInfo, type MatchTable } from "./shared";
 import { LudoGame, initialLudoState } from "./LudoGame";
+import { CarromGame, initialCarromState } from "./CarromGame";
 import { playMatchFound } from "./sound";
 import { Avatar } from "./Avatar";
 import ludoArt from "./assets/ludo-art.webp";
+import carromArt from "./assets/carrom-art.webp";
 import bkashLogo from "./assets/bkash-logo.png";
 import nagadLogo from "./assets/nagad-logo.png";
 import rocketLogo from "./assets/rocket-logo.png";
@@ -36,7 +38,7 @@ const FIELDS = actionFields<typeof Actions>();
 
 type View =
   | { name: "home" }
-  | { name: "tables"; game: "ludo" }
+  | { name: "tables"; game: "ludo" | "carrom" }
   | { name: "addcash" }
   | { name: "wallet" }
   | { name: "referrals" }
@@ -299,16 +301,26 @@ export function App() {
             flash={flash}
           />
         )}
-        {view.name === "play" && (
-          <LudoGame
-            game={view.game}
-            playerId={player.id}
-            onExit={() => {
-              refresh();
-              setView({ name: "home" });
-            }}
-          />
-        )}
+        {view.name === "play" &&
+          (view.game.game === "carrom" ? (
+            <CarromGame
+              game={view.game}
+              playerId={player.id}
+              onExit={() => {
+                refresh();
+                setView({ name: "home" });
+              }}
+            />
+          ) : (
+            <LudoGame
+              game={view.game}
+              playerId={player.id}
+              onExit={() => {
+                refresh();
+                setView({ name: "home" });
+              }}
+            />
+          ))}
       </main>
 
       {!inGame && (
@@ -359,7 +371,7 @@ export function App() {
       .findMatch({
         playerId: player.id,
         tableId: table.id,
-        initialState: initialLudoState(),
+        initialState: table.game === "carrom" ? initialCarromState() : initialLudoState(),
       })
       .then((res) => {
         refresh();
@@ -867,7 +879,7 @@ function SearchingView({
                   .findMatch({
                     playerId,
                     tableId: game.tableId,
-                    initialState: initialLudoState(),
+                    initialState: game.game === "carrom" ? initialCarromState() : initialLudoState(),
                   })
                   .then((r) => {
                     if (!doneRef.done && r.matched) showFound(r.game);
@@ -884,7 +896,7 @@ function SearchingView({
           .findMatch({
             playerId,
             tableId: game.tableId,
-            initialState: initialLudoState(),
+            initialState: game.game === "carrom" ? initialCarromState() : initialLudoState(),
           })
           .then((res) => {
             if (!doneRef.done && res.matched) showFound(res.game);
@@ -1017,7 +1029,7 @@ function HomeView({
   flash,
 }: {
   data: Data;
-  onPlay: (game: "ludo") => void;
+  onPlay: (game: "ludo" | "carrom") => void;
   onResume: (game: GameInfo) => void;
   onCancel: (game: GameInfo) => void;
   flash: (m: string) => void;
@@ -1034,14 +1046,21 @@ function HomeView({
         </p>
       )}
 
-      {/* Ludo only — Carrom lives in the original full app, not in this repo. */}
-      <div className="grid grid-cols-1 gap-3">
+      {/* Ludo one side, Carrom the other */}
+      <div className="grid grid-cols-2 gap-3">
         <GameCard
           title="LUDO"
           subtitle="Play with friends, win real cash"
           art={ludoArt}
           alt="Ludo board with colorful pawns and a dice"
           onPlay={() => onPlay("ludo")}
+        />
+        <GameCard
+          title="CARROM"
+          subtitle="Strike, pocket & win real cash"
+          art={carromArt}
+          alt="Carrom board with coins and striker"
+          onPlay={() => onPlay("carrom")}
         />
       </div>
 
@@ -1130,6 +1149,13 @@ function HomeView({
           >
             Play Ludo Live
           </button>
+          <button
+            type="button"
+            onClick={() => onPlay("carrom")}
+            className="font-display rounded-2xl bg-gradient-to-r from-[#ffd600] to-[#ff9800] py-3 font-extrabold text-[#2a1500]"
+          >
+            Play Carrom Live
+          </button>
         </div>
       </section>
 
@@ -1206,7 +1232,7 @@ function TablesView({
   onBack,
   onFindMatch,
 }: {
-  game: "ludo";
+  game: "ludo" | "carrom";
   tables: MatchTable[];
   balance: number;
   onBack: () => void;
