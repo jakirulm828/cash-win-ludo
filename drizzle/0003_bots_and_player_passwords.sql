@@ -1,0 +1,14 @@
+ALTER TABLE players ADD COLUMN password_hash TEXT NOT NULL DEFAULT '';
+--> statement-breakpoint
+ALTER TABLE games ADD COLUMN bot_id INTEGER;
+--> statement-breakpoint
+CREATE TABLE bots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  avatar_seed INTEGER NOT NULL DEFAULT 0,
+  level INTEGER NOT NULL DEFAULT 2,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  wins INTEGER NOT NULL DEFAULT 0,
+  losses INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);

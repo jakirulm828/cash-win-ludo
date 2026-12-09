@@ -1,0 +1,9 @@
+{
+  "description": "Cash Win Ludo (Ludo only): live 2-player Ludo, wallet, deposit/withdraw requests, fair bots. No Carrom. No admin panel — admin is a separate system.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Cash Win Ludo",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "cash-win-ludo"
+}

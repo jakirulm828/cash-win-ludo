@@ -1,0 +1,1 @@
+ALTER TABLE players ADD COLUMN low_table_bot_matches INTEGER NOT NULL DEFAULT 0;

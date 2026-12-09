@@ -1,0 +1,147 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Baloo 2", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #1b0533;
+  --surface: #2a0a4a;
+  --surface2: #3b1470;
+  --text: #ffffff;
+  --dim: #c9b8e8;
+  --border: #4c2680;
+  --accent: #ffb800;
+  --on-accent: #2a1500;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+input, select, textarea {
+  color-scheme: dark;
+}
+
+/* Casino game juice: confetti, falling coins, dice shake, search radar */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(720deg); opacity: 0; }
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.6, 1);
+  animation-fill-mode: both;
+}
+@keyframes coin-fall {
+  0% { transform: translateY(-8vh) rotateY(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(108vh) rotateY(900deg); opacity: 0.9; }
+}
+.coin-piece {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd600 45%, #b8860b);
+  color: #7a5200;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(255, 184, 0, 0.55), inset 0 0 0 2px rgba(122, 82, 0, 0.45);
+  animation-name: coin-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.5, 0.7, 1);
+  animation-fill-mode: both;
+}
+@keyframes win-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.14); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.win-pop {
+  animation: win-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+/* The dice tumbles round and round, bouncing and slowing, then lands
+   upright showing the throw. Duration matches DICE_SPIN_MS in
+   LudoGame.tsx, which cycles the faces while it spins and only
+   reveals the real roll when the tumble ends. It shrinks mid-spin so
+   the rotating corners stay inside the dice tray. */
+@keyframes dice-tumble {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  18% { transform: translateY(-9px) rotate(150deg) scale(0.8); }
+  38% { transform: translateY(2px) rotate(320deg) scale(0.78); }
+  58% { transform: translateY(-7px) rotate(500deg) scale(0.82); }
+  78% { transform: translateY(1px) rotate(650deg) scale(0.9); }
+  90% { transform: translateY(-3px) rotate(705deg) scale(0.97); }
+  100% { transform: translateY(0) rotate(720deg) scale(1); }
+}
+.dice-tumble {
+  animation: dice-tumble 1.05s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+}
+@keyframes radar-ring {
+  0% { transform: scale(0.35); opacity: 0.85; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.radar-ring {
+  animation: radar-ring 1.8s ease-out infinite;
+}
+@keyframes pawn-bounce {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 214, 0, 0.55)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 214, 0, 1)); }
+}
+/* Movable pawns glow in place instead of bouncing: a moving tap target
+   is easy to miss with a finger. */
+.pawn-movable {
+  animation: pawn-bounce 0.7s ease-in-out infinite;
+}
+@keyframes six-flash {
+  0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+  35% { transform: scale(1.25) rotate(3deg); opacity: 1; }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.05); opacity: 0; }
+}
+.six-flash {
+  animation: six-flash 1.15s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece, .coin-piece, .dice-tumble, .radar-ring, .pawn-movable, .six-flash {
+    animation-duration: 0.01s;
+    animation-iteration-count: 1;
+  }
+}
